@@ -3,7 +3,7 @@ use std::path::Path;
 use oxc_allocator::Allocator;
 use oxc_formatter::{
     ArrowParentheses, BracketSameLine, BracketSpacing, JsFormatOptions, JsdocOptions,
-    QuoteProperties, QuoteStyle, Semicolons, TrailingCommas,
+    NestedCallArgumentLayout, QuoteProperties, QuoteStyle, Semicolons, TrailingCommas,
 };
 use oxc_formatter_core::test_support::{
     FixtureFormatter, OptionSet, apply_core_options, build_fixture_snapshot,
@@ -85,6 +85,13 @@ impl FixtureFormatter for JsHarness {
                 }
                 "jsdoc" if value.is_object() => {
                     options.jsdoc = Some(JsdocOptions::default());
+                }
+                "nestedCallArgumentLayout" => {
+                    if let Some(s) = value.as_str()
+                        && let Ok(layout) = s.parse::<NestedCallArgumentLayout>()
+                    {
+                        options.nested_call_argument_layout = layout;
+                    }
                 }
                 _ => {}
             }

@@ -10,6 +10,7 @@ export type HtmlWhitespaceSensitivityConfig = "css" | "strict" | "ignore";
 export type JsdocUserConfig = boolean | JsdocConfig;
 export type CommentLineStrategyConfig = "singleLine" | "multiline" | "keep";
 export type LineWrappingStyleConfig = "greedy" | "balance";
+export type NestedCallArgumentLayoutConfig = "auto" | "hug" | "expand" | "preserve";
 export type ObjectWrapConfig = "preserve" | "collapse";
 /**
  * A set of glob patterns.
@@ -135,6 +136,23 @@ export interface Oxfmtrc {
    * - Default: `false`
    */
   jsxSingleQuote?: boolean;
+  /**
+   * Control how an eligible call-like expression lays out its parentheses around a sole nested
+   * call-like argument.
+   *
+   * Existing special-call layouts, comments at the outer delimiter boundaries, and suppressed
+   * calls retain the default behavior. In `"preserve"`, boundary blank lines and extra
+   * parentheses around the argument also retain the default behavior.
+   *
+   * - `"auto"`: Use the default formatter heuristics.
+   * - `"hug"`: Keep the outer parentheses adjacent to the nested call-like expression.
+   * - `"expand"`: Expand the outer parentheses when the nested expression breaks.
+   * - `"preserve"`: Preserve the authored local outer delimiter layout when safely classifiable.
+   *
+   * - Languages: JS, JSX, TS, TSX
+   * - Default: `"auto"`
+   */
+  nestedCallArgumentLayout?: NestedCallArgumentLayoutConfig;
   /**
    * How to wrap object literals when they could fit on one line or span multiple lines.
    *
@@ -455,6 +473,23 @@ export interface FormatConfig {
    * - Default: `false`
    */
   jsxSingleQuote?: boolean;
+  /**
+   * Control how an eligible call-like expression lays out its parentheses around a sole nested
+   * call-like argument.
+   *
+   * Existing special-call layouts, comments at the outer delimiter boundaries, and suppressed
+   * calls retain the default behavior. In `"preserve"`, boundary blank lines and extra
+   * parentheses around the argument also retain the default behavior.
+   *
+   * - `"auto"`: Use the default formatter heuristics.
+   * - `"hug"`: Keep the outer parentheses adjacent to the nested call-like expression.
+   * - `"expand"`: Expand the outer parentheses when the nested expression breaks.
+   * - `"preserve"`: Preserve the authored local outer delimiter layout when safely classifiable.
+   *
+   * - Languages: JS, JSX, TS, TSX
+   * - Default: `"auto"`
+   */
+  nestedCallArgumentLayout?: NestedCallArgumentLayoutConfig;
   /**
    * How to wrap object literals when they could fit on one line or span multiple lines.
    *

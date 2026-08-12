@@ -152,6 +152,22 @@ pub struct FormatConfig {
     /// - Default: `"preserve"`
     #[serde(skip_serializing_if = "Option::is_none")]
     pub object_wrap: Option<ObjectWrapConfig>,
+    /// Control how an eligible call-like expression lays out its parentheses around a sole nested
+    /// call-like argument.
+    ///
+    /// Existing special-call layouts, comments at the outer delimiter boundaries, and suppressed
+    /// calls retain the default behavior. In `"preserve"`, boundary blank lines and extra
+    /// parentheses around the argument also retain the default behavior.
+    ///
+    /// - `"auto"`: Use the default formatter heuristics.
+    /// - `"hug"`: Keep the outer parentheses adjacent to the nested call-like expression.
+    /// - `"expand"`: Expand the outer parentheses when the nested expression breaks.
+    /// - `"preserve"`: Preserve the authored local outer delimiter layout when safely classifiable.
+    ///
+    /// - Languages: JS, JSX, TS, TSX
+    /// - Default: `"auto"`
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub nested_call_argument_layout: Option<NestedCallArgumentLayoutConfig>,
     /// Enforce single attribute per line in HTML, Vue, and JSX.
     ///
     /// - Languages: JSX, TSX, HTML, Angular, Vue, MJML, Svelte
@@ -413,6 +429,15 @@ pub enum ArrowParensConfig {
 pub enum ObjectWrapConfig {
     Preserve,
     Collapse,
+}
+
+#[derive(Debug, Clone, Copy, Deserialize, Serialize, JsonSchema)]
+#[serde(rename_all = "lowercase")]
+pub enum NestedCallArgumentLayoutConfig {
+    Auto,
+    Hug,
+    Expand,
+    Preserve,
 }
 
 #[derive(Debug, Clone, Copy, Deserialize, Serialize, JsonSchema)]
@@ -1063,5 +1088,29 @@ mod tests_reject_experimental {
         assert_eq!(config.print_width, Some(120));
         assert!(config.experimental_operator_position.is_none());
         assert!(config.experimental_ternaries.is_none());
+    }
+}
+
+#[cfg(test)]
+mod tests_nested_call_argument_layout {
+    use super::*;
+
+    #[test]
+    fn rejects_invalid_value_in_base_and_override() {
+        assert!(
+            serde_json::from_str::<FormatConfig>(r#"{ "nestedCallArgumentLayout": "invalid" }"#,)
+                .is_err()
+        );
+        assert!(
+            serde_json::from_str::<Oxfmtrc>(
+                r#"{
+                    "overrides": [{
+                        "files": ["*.ts"],
+                        "options": { "nestedCallArgumentLayout": "invalid" }
+                    }]
+                }"#,
+            )
+            .is_err()
+        );
     }
 }

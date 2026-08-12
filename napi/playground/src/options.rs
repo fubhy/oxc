@@ -148,6 +148,8 @@ pub struct OxcFormatterOptions {
     pub bracket_same_line: Option<bool>,
     /// Object wrapping style: "preserve" | "collapse" | "always" (default: "preserve")
     pub object_wrap: Option<String>,
+    /// Nested call argument layout: "auto" | "hug" | "expand" | "preserve" (default: "auto")
+    pub nested_call_argument_layout: Option<String>,
     /// Put each attribute on its own line (default: false)
     pub single_attribute_per_line: Option<bool>,
     /// Sort imports configuration (default: None)

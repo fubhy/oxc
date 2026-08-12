@@ -20,6 +20,9 @@ pub trait SourceTextExt {
     /// Check if range contains line terminators.
     fn contains_newline_between(&self, start: u32, end: u32) -> bool;
 
+    /// Check if a bounded range contains at least two ECMAScript line breaks.
+    fn contains_blank_line_between(&self, start: u32, end: u32) -> bool;
+
     /// Count consecutive line breaks after position, returning `0` if only whitespace follows.
     fn lines_after(&self, end: u32) -> usize;
 
@@ -54,6 +57,24 @@ impl SourceTextExt for SourceText<'_> {
 
     fn contains_newline_between(&self, start: u32, end: u32) -> bool {
         self.slice_range(start, end).chars().any(is_line_terminator)
+    }
+
+    fn contains_blank_line_between(&self, start: u32, end: u32) -> bool {
+        let mut count = 0;
+        let mut chars = self.slice_range(start, end).chars().peekable();
+        while let Some(c) = chars.next() {
+            if !is_line_terminator(c) {
+                continue;
+            }
+            count += 1;
+            if c == CR && chars.peek() == Some(&LF) {
+                chars.next();
+            }
+            if count == 2 {
+                return true;
+            }
+        }
+        false
     }
 
     fn lines_after(&self, end: u32) -> usize {
@@ -292,6 +313,20 @@ const z = 3;
             let before_b = u32::try_from(1 + gap.len()).unwrap();
             assert!(!st.has_line_terminator_after(1), "after: {src:?}");
             assert!(!st.has_line_terminator_before(before_b), "before: {src:?}");
+        }
+    }
+
+    #[test]
+    fn blank_line_recognizes_ecmascript_line_terminators() {
+        for gap in ["\n\n", "\r\r", "\r\n\r\n", "\u{2028}\u{2029}", "\n\u{2028}"] {
+            let source = format!("a{gap}b");
+            let end = u32::try_from(1 + gap.len()).unwrap();
+            assert!(SourceText::new(&source).contains_blank_line_between(1, end));
+        }
+        for gap in ["\n", "\r", "\r\n", "\u{2028}", "\u{2029}"] {
+            let source = format!("a{gap}b");
+            let end = u32::try_from(1 + gap.len()).unwrap();
+            assert!(!SourceText::new(&source).contains_blank_line_between(1, end));
         }
     }
 

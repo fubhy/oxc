@@ -655,6 +655,29 @@ mod tests_slow_path_validation {
         assert!(resolver.resolve(kind).is_ok());
     }
 
+    #[test]
+    fn nested_call_argument_layout_base_and_later_override_win() {
+        let resolver = resolver_from_json(serde_json::json!({
+            "nestedCallArgumentLayout": "expand",
+            "overrides": [
+                { "files": ["src/**/*.ts"], "options": { "nestedCallArgumentLayout": "preserve" } },
+                { "files": ["src/deep/**/*.ts"], "options": { "nestedCallArgumentLayout": "hug" } }
+            ]
+        }));
+
+        let base = resolver.resolve_options(Path::new("other.ts")).unwrap().0;
+        assert!(matches!(
+            base.nested_call_argument_layout,
+            Some(crate::core::oxfmtrc::NestedCallArgumentLayoutConfig::Expand)
+        ));
+
+        let overridden = resolver.resolve_options(Path::new("src/deep/file.ts")).unwrap().0;
+        assert!(matches!(
+            overridden.nested_call_argument_layout,
+            Some(crate::core::oxfmtrc::NestedCallArgumentLayoutConfig::Hug)
+        ));
+    }
+
     /// `resolve_for_api` must validate even for `Prettier` kinds.
     /// Without the eager `validate()` call,
     /// `printWidth: 1000` would silently flow through to Prettier via the NAPI `format()` API.

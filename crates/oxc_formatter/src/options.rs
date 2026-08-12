@@ -44,6 +44,9 @@ pub struct JsFormatOptions {
     pub attribute_position: AttributePosition,
     /// Whether to expand object and array literals to multiple lines. Defaults to "auto".
     pub expand: Expand,
+    /// How to lay out the parentheses of a call-like expression whose sole argument is another
+    /// call-like expression. Defaults to "auto".
+    pub nested_call_argument_layout: NestedCallArgumentLayout,
     /// Whether HTML whitespace sensitivity is set to "ignore".
     /// When true, HTML-in-JS templates always use hard line breaks for wrapping.
     pub html_whitespace_sensitivity_ignore: bool,
@@ -222,6 +225,7 @@ impl fmt::Display for JsFormatOptions {
         writeln!(f, "Bracket same line: {}", self.bracket_same_line.value())?;
         writeln!(f, "Attribute Position: {}", self.attribute_position)?;
         writeln!(f, "Expand lists: {}", self.expand)?;
+        writeln!(f, "Nested call argument layout: {}", self.nested_call_argument_layout)?;
         writeln!(f, "Experimental operator position: {}", self.experimental_operator_position)?;
         writeln!(f, "Sort imports: {:?}", self.sort_imports)?;
         writeln!(f, "Sort tailwindcss: {:?}", self.sort_tailwindcss)?;
@@ -587,6 +591,47 @@ impl fmt::Display for Expand {
             Expand::Never => "Never",
         };
         f.write_str(s)
+    }
+}
+
+/// How to lay out an outer call-like expression around its sole nested call-like argument.
+#[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
+pub enum NestedCallArgumentLayout {
+    /// Preserve the formatter's existing layout heuristics.
+    #[default]
+    Auto,
+    /// Keep the outer delimiters adjacent to the nested call-like expression.
+    Hug,
+    /// Expand the outer delimiters when the nested call-like expression breaks.
+    Expand,
+    /// Preserve the authored outer delimiter layout when it can be classified safely.
+    Preserve,
+}
+
+impl FromStr for NestedCallArgumentLayout {
+    type Err = &'static str;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        match s {
+            "auto" => Ok(Self::Auto),
+            "hug" => Ok(Self::Hug),
+            "expand" => Ok(Self::Expand),
+            "preserve" => Ok(Self::Preserve),
+            _ => Err(
+                "Value not supported for NestedCallArgumentLayout. Supported values are 'auto', 'hug', 'expand', and 'preserve'.",
+            ),
+        }
+    }
+}
+
+impl fmt::Display for NestedCallArgumentLayout {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(match self {
+            Self::Auto => "Auto",
+            Self::Hug => "Hug",
+            Self::Expand => "Expand",
+            Self::Preserve => "Preserve",
+        })
     }
 }
 

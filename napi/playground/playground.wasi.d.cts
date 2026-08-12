@@ -106,6 +106,8 @@ export interface OxcFormatterOptions {
   bracketSameLine?: boolean
   /** Object wrapping style: "preserve" | "collapse" | "always" (default: "preserve") */
   objectWrap?: string
+  /** Nested call argument layout: "auto" | "hug" | "expand" | "preserve" (default: "auto") */
+  nestedCallArgumentLayout?: string
   /** Put each attribute on its own line (default: false) */
   singleAttributePerLine?: boolean
   /** Sort imports configuration (default: None) */

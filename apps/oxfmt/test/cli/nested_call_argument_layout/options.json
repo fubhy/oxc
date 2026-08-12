@@ -1,0 +1,5 @@
+[
+  {
+    "args": ["base.ts", "src/file.ts", "src/deep/file.ts"]
+  }
+]

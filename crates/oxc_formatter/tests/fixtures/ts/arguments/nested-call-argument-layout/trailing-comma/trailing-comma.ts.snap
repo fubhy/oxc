@@ -1,0 +1,189 @@
+---
+source: crates/oxc_formatter/tests/fixtures/mod.rs
+---
+==================== Input ====================
+hugged(nested({ one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 }))
+expanded(
+  nested({ one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 }),
+)
+
+==================== Output ====================
+-------------------------------------------------------------------------
+{ nestedCallArgumentLayout: "hug", printWidth: 60, trailingComma: "all" }
+-------------------------------------------------------------------------
+hugged(nested({
+  one: 1,
+  two: 2,
+  three: 3,
+  four: 4,
+  five: 5,
+  six: 6,
+}));
+expanded(nested({
+  one: 1,
+  two: 2,
+  three: 3,
+  four: 4,
+  five: 5,
+  six: 6,
+}));
+
+-------------------------------------------------------------------------
+{ nestedCallArgumentLayout: "hug", printWidth: 80, trailingComma: "all" }
+-------------------------------------------------------------------------
+hugged(nested({ one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 }));
+expanded(nested({ one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 }));
+
+--------------------------------------------------------------------------
+{ nestedCallArgumentLayout: "hug", printWidth: 100, trailingComma: "all" }
+--------------------------------------------------------------------------
+hugged(nested({ one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 }));
+expanded(nested({ one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 }));
+
+----------------------------------------------------------------------------
+{ nestedCallArgumentLayout: "expand", printWidth: 60, trailingComma: "all" }
+----------------------------------------------------------------------------
+hugged(
+  nested({
+    one: 1,
+    two: 2,
+    three: 3,
+    four: 4,
+    five: 5,
+    six: 6,
+  }),
+);
+expanded(
+  nested({
+    one: 1,
+    two: 2,
+    three: 3,
+    four: 4,
+    five: 5,
+    six: 6,
+  }),
+);
+
+----------------------------------------------------------------------------
+{ nestedCallArgumentLayout: "expand", printWidth: 80, trailingComma: "all" }
+----------------------------------------------------------------------------
+hugged(nested({ one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 }));
+expanded(nested({ one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 }));
+
+-----------------------------------------------------------------------------
+{ nestedCallArgumentLayout: "expand", printWidth: 100, trailingComma: "all" }
+-----------------------------------------------------------------------------
+hugged(nested({ one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 }));
+expanded(nested({ one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 }));
+
+----------------------------------------------------------------------------
+{ nestedCallArgumentLayout: "expand", printWidth: 60, trailingComma: "es5" }
+----------------------------------------------------------------------------
+hugged(
+  nested({
+    one: 1,
+    two: 2,
+    three: 3,
+    four: 4,
+    five: 5,
+    six: 6,
+  })
+);
+expanded(
+  nested({
+    one: 1,
+    two: 2,
+    three: 3,
+    four: 4,
+    five: 5,
+    six: 6,
+  })
+);
+
+----------------------------------------------------------------------------
+{ nestedCallArgumentLayout: "expand", printWidth: 80, trailingComma: "es5" }
+----------------------------------------------------------------------------
+hugged(nested({ one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 }));
+expanded(nested({ one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 }));
+
+-----------------------------------------------------------------------------
+{ nestedCallArgumentLayout: "expand", printWidth: 100, trailingComma: "es5" }
+-----------------------------------------------------------------------------
+hugged(nested({ one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 }));
+expanded(nested({ one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 }));
+
+-----------------------------------------------------------------------------
+{ nestedCallArgumentLayout: "expand", printWidth: 60, trailingComma: "none" }
+-----------------------------------------------------------------------------
+hugged(
+  nested({
+    one: 1,
+    two: 2,
+    three: 3,
+    four: 4,
+    five: 5,
+    six: 6
+  })
+);
+expanded(
+  nested({
+    one: 1,
+    two: 2,
+    three: 3,
+    four: 4,
+    five: 5,
+    six: 6
+  })
+);
+
+-----------------------------------------------------------------------------
+{ nestedCallArgumentLayout: "expand", printWidth: 80, trailingComma: "none" }
+-----------------------------------------------------------------------------
+hugged(nested({ one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 }));
+expanded(nested({ one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 }));
+
+------------------------------------------------------------------------------
+{ nestedCallArgumentLayout: "expand", printWidth: 100, trailingComma: "none" }
+------------------------------------------------------------------------------
+hugged(nested({ one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 }));
+expanded(nested({ one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 }));
+
+------------------------------------------------------------------------------
+{ nestedCallArgumentLayout: "preserve", printWidth: 60, trailingComma: "all" }
+------------------------------------------------------------------------------
+hugged(nested({
+  one: 1,
+  two: 2,
+  three: 3,
+  four: 4,
+  five: 5,
+  six: 6,
+}));
+expanded(
+  nested({
+    one: 1,
+    two: 2,
+    three: 3,
+    four: 4,
+    five: 5,
+    six: 6,
+  }),
+);
+
+------------------------------------------------------------------------------
+{ nestedCallArgumentLayout: "preserve", printWidth: 80, trailingComma: "all" }
+------------------------------------------------------------------------------
+hugged(nested({ one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 }));
+expanded(
+  nested({ one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 }),
+);
+
+-------------------------------------------------------------------------------
+{ nestedCallArgumentLayout: "preserve", printWidth: 100, trailingComma: "all" }
+-------------------------------------------------------------------------------
+hugged(nested({ one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 }));
+expanded(
+  nested({ one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 }),
+);
+
+===================== End =====================

@@ -1,0 +1,7 @@
+[
+  { "nestedCallArgumentLayout": "hug", "printWidth": 60, "trailingComma": "all" },
+  { "nestedCallArgumentLayout": "expand", "printWidth": 60, "trailingComma": "all" },
+  { "nestedCallArgumentLayout": "expand", "printWidth": 60, "trailingComma": "es5" },
+  { "nestedCallArgumentLayout": "expand", "printWidth": 60, "trailingComma": "none" },
+  { "nestedCallArgumentLayout": "preserve", "printWidth": 60, "trailingComma": "all" }
+]

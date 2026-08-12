@@ -1,0 +1,14 @@
+{
+  "printWidth": 60,
+  "nestedCallArgumentLayout": "expand",
+  "overrides": [
+    {
+      "files": ["src/**/*.ts"],
+      "options": { "nestedCallArgumentLayout": "preserve" }
+    },
+    {
+      "files": ["src/deep/**/*.ts"],
+      "options": { "nestedCallArgumentLayout": "hug" }
+    }
+  ]
+}

@@ -77,6 +77,15 @@
       "type": "boolean",
       "markdownDescription": "Use single quotes instead of double quotes in JSX.\n\n- Languages: JSX, TSX\n- Default: `false`"
     },
+    "nestedCallArgumentLayout": {
+      "description": "Control how an eligible call-like expression lays out its parentheses around a sole nested\ncall-like argument.\n\nExisting special-call layouts, comments at the outer delimiter boundaries, and suppressed\ncalls retain the default behavior. In `\"preserve\"`, boundary blank lines and extra\nparentheses around the argument also retain the default behavior.\n\n- `\"auto\"`: Use the default formatter heuristics.\n- `\"hug\"`: Keep the outer parentheses adjacent to the nested call-like expression.\n- `\"expand\"`: Expand the outer parentheses when the nested expression breaks.\n- `\"preserve\"`: Preserve the authored local outer delimiter layout when safely classifiable.\n\n- Languages: JS, JSX, TS, TSX\n- Default: `\"auto\"`",
+      "allOf": [
+        {
+          "$ref": "#/definitions/NestedCallArgumentLayoutConfig"
+        }
+      ],
+      "markdownDescription": "Control how an eligible call-like expression lays out its parentheses around a sole nested\ncall-like argument.\n\nExisting special-call layouts, comments at the outer delimiter boundaries, and suppressed\ncalls retain the default behavior. In `\"preserve\"`, boundary blank lines and extra\nparentheses around the argument also retain the default behavior.\n\n- `\"auto\"`: Use the default formatter heuristics.\n- `\"hug\"`: Keep the outer parentheses adjacent to the nested call-like expression.\n- `\"expand\"`: Expand the outer parentheses when the nested expression breaks.\n- `\"preserve\"`: Preserve the authored local outer delimiter layout when safely classifiable.\n\n- Languages: JS, JSX, TS, TSX\n- Default: `\"auto\"`"
+    },
     "objectWrap": {
       "description": "How to wrap object literals when they could fit on one line or span multiple lines.\n\nBy default, formats objects as multi-line if there is a newline prior to the first property.\nAuthors can use this heuristic to contextually improve readability, though it has some downsides.\n\n- Languages: JS, JSX, TS, TSX, JSON, JSONC, JSON5\n- Default: `\"preserve\"`",
       "allOf": [
@@ -335,6 +344,15 @@
           "type": "boolean",
           "markdownDescription": "Use single quotes instead of double quotes in JSX.\n\n- Languages: JSX, TSX\n- Default: `false`"
         },
+        "nestedCallArgumentLayout": {
+          "description": "Control how an eligible call-like expression lays out its parentheses around a sole nested\ncall-like argument.\n\nExisting special-call layouts, comments at the outer delimiter boundaries, and suppressed\ncalls retain the default behavior. In `\"preserve\"`, boundary blank lines and extra\nparentheses around the argument also retain the default behavior.\n\n- `\"auto\"`: Use the default formatter heuristics.\n- `\"hug\"`: Keep the outer parentheses adjacent to the nested call-like expression.\n- `\"expand\"`: Expand the outer parentheses when the nested expression breaks.\n- `\"preserve\"`: Preserve the authored local outer delimiter layout when safely classifiable.\n\n- Languages: JS, JSX, TS, TSX\n- Default: `\"auto\"`",
+          "allOf": [
+            {
+              "$ref": "#/definitions/NestedCallArgumentLayoutConfig"
+            }
+          ],
+          "markdownDescription": "Control how an eligible call-like expression lays out its parentheses around a sole nested\ncall-like argument.\n\nExisting special-call layouts, comments at the outer delimiter boundaries, and suppressed\ncalls retain the default behavior. In `\"preserve\"`, boundary blank lines and extra\nparentheses around the argument also retain the default behavior.\n\n- `\"auto\"`: Use the default formatter heuristics.\n- `\"hug\"`: Keep the outer parentheses adjacent to the nested call-like expression.\n- `\"expand\"`: Expand the outer parentheses when the nested expression breaks.\n- `\"preserve\"`: Preserve the authored local outer delimiter layout when safely classifiable.\n\n- Languages: JS, JSX, TS, TSX\n- Default: `\"auto\"`"
+        },
         "objectWrap": {
           "description": "How to wrap object literals when they could fit on one line or span multiple lines.\n\nBy default, formats objects as multi-line if there is a newline prior to the first property.\nAuthors can use this heuristic to contextually improve readability, though it has some downsides.\n\n- Languages: JS, JSX, TS, TSX, JSON, JSONC, JSON5\n- Default: `\"preserve\"`",
           "allOf": [
@@ -579,6 +597,15 @@
       "enum": [
         "greedy",
         "balance"
+      ]
+    },
+    "NestedCallArgumentLayoutConfig": {
+      "type": "string",
+      "enum": [
+        "auto",
+        "hug",
+        "expand",
+        "preserve"
       ]
     },
     "NewlinesBetweenMarker": {

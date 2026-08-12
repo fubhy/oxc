@@ -1,10 +1,10 @@
 use oxc_allocator::ArenaVec;
 use oxc_ast::ast::*;
 use oxc_formatter_core::{FormatElement, RemoveSoftLinesBuffer, SourceText, format_element};
-use oxc_span::GetSpan;
+use oxc_span::{GetSpan, Span};
 
 use crate::{
-    Buffer, Format, FormatTrailingCommas, TrailingSeparator,
+    Buffer, Format, FormatTrailingCommas, NestedCallArgumentLayout, TrailingSeparator,
     ast_nodes::{AstNode, AstNodes},
     format_args,
     formatter::{
@@ -26,6 +26,7 @@ use crate::{
         function::FormatFunction,
         parameters::has_only_simple_parameters,
     },
+    source_text::SourceTextExt,
     utils::{
         call_expression::is_test_call_expression,
         expression::as_call_expression_without_chain_wrappers, is_long_curried_call,
@@ -138,31 +139,251 @@ impl<'a> Format<'a, JsFormatContext<'a>> for AstNode<'a, ArenaVec<'a, Argument<'
                 ]
             );
         } else {
-            let interned = f.intern(&format_args!(
-                "(",
-                soft_block_indent(&format_with(move |f| {
-                    let separator = format_with(|f| write!(f, [",", soft_line_break_or_space()]));
-                    f.join_with(&separator).entries(self.iter());
-                    write!(
-                        f,
-                        [(!matches!(self.parent(), AstNodes::ImportExpression(_)))
-                            .then_some(FormatTrailingCommas::All)]
-                    );
-                })),
-                ")",
-            ));
-
-            if let Some(element) = interned {
-                let should_expand = element.will_break();
-                write!(
-                    f,
-                    group(&format_once(|f| {
-                        f.write_element(element);
-                    }))
-                    .should_expand(should_expand)
-                );
+            match nested_call_argument_layout(self, f) {
+                NestedCallArgumentLayoutDecision::Hug => format_hugged_arguments(self, f),
+                NestedCallArgumentLayoutDecision::ForceExpand => {
+                    format_all_args_broken_out(self, true, f);
+                }
+                NestedCallArgumentLayoutDecision::Auto => format_arguments_auto(self, f),
             }
         }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum NestedCallArgumentLayoutDecision {
+    Auto,
+    Hug,
+    ForceExpand,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum SourceDelimiterLayout {
+    Hugged,
+    Expanded,
+    Mixed,
+}
+
+fn nested_call_argument_layout(
+    arguments: &AstNode<'_, ArenaVec<'_, Argument<'_>>>,
+    f: &JsFormatter<'_, '_>,
+) -> NestedCallArgumentLayoutDecision {
+    let mode = f.options().nested_call_argument_layout;
+    if mode == NestedCallArgumentLayout::Auto {
+        return NestedCallArgumentLayoutDecision::Auto;
+    }
+
+    let [argument] = arguments.as_slice() else {
+        return NestedCallArgumentLayoutDecision::Auto;
+    };
+    let Some(expression) = argument.as_expression() else {
+        return NestedCallArgumentLayoutDecision::Auto;
+    };
+    if as_call_expression_without_chain_wrappers(expression).is_none()
+        && !matches!(expression, Expression::NewExpression(_))
+    {
+        return NestedCallArgumentLayoutDecision::Auto;
+    }
+
+    match mode {
+        NestedCallArgumentLayout::Auto | NestedCallArgumentLayout::Expand => {
+            NestedCallArgumentLayoutDecision::Auto
+        }
+        NestedCallArgumentLayout::Hug => {
+            if has_comment_free_delimiter_boundaries(arguments, argument.span(), f) {
+                NestedCallArgumentLayoutDecision::Hug
+            } else {
+                NestedCallArgumentLayoutDecision::Auto
+            }
+        }
+        NestedCallArgumentLayout::Preserve => {
+            match classify_source_delimiters(arguments, argument.span(), f) {
+                Some(SourceDelimiterLayout::Hugged) => NestedCallArgumentLayoutDecision::Hug,
+                Some(SourceDelimiterLayout::Expanded) => {
+                    NestedCallArgumentLayoutDecision::ForceExpand
+                }
+                Some(SourceDelimiterLayout::Mixed) | None => NestedCallArgumentLayoutDecision::Auto,
+            }
+        }
+    }
+}
+
+fn has_comment_free_delimiter_boundaries(
+    arguments: &AstNode<'_, ArenaVec<'_, Argument<'_>>>,
+    argument_span: Span,
+    f: &JsFormatter<'_, '_>,
+) -> bool {
+    let Some((scan_start, outer_end)) = outer_delimiter_search_range(arguments) else {
+        return false;
+    };
+    let Some(close_paren) = outer_end.checked_sub(1) else {
+        return false;
+    };
+    let source = f.source_text();
+    if source.bytes_range(close_paren, outer_end) != b")" {
+        return false;
+    }
+    if !f.comments().all_comments_in_range(scan_start, argument_span.start).is_empty() {
+        return false;
+    }
+    let Some(open_paren) =
+        find_open_paren_outside_comments(source, f.comments(), scan_start, argument_span.start)
+    else {
+        return false;
+    };
+
+    f.comments().all_comments_in_range(open_paren + 1, argument_span.start).is_empty()
+        && f.comments().all_comments_in_range(argument_span.end, close_paren).is_empty()
+}
+
+fn classify_source_delimiters(
+    arguments: &AstNode<'_, ArenaVec<'_, Argument<'_>>>,
+    argument_span: Span,
+    f: &JsFormatter<'_, '_>,
+) -> Option<SourceDelimiterLayout> {
+    let (scan_start, outer_end) = outer_delimiter_search_range(arguments)?;
+
+    let close_paren = outer_end.checked_sub(1)?;
+    let source = f.source_text();
+    if source.bytes_range(close_paren, outer_end) != b")" {
+        return None;
+    }
+    if !f.comments().all_comments_in_range(scan_start, argument_span.start).is_empty() {
+        return None;
+    }
+
+    let open_paren =
+        find_open_paren_outside_comments(source, f.comments(), scan_start, argument_span.start)?;
+    let opening_start = open_paren + 1;
+    if !source.slice_range(opening_start, argument_span.start).chars().all(char::is_whitespace)
+        || !f.comments().all_comments_in_range(opening_start, argument_span.start).is_empty()
+    {
+        return None;
+    }
+
+    let closing_source = source.slice_range(argument_span.end, close_paren);
+    let mut comma = None;
+    for (offset, c) in closing_source.char_indices() {
+        if c.is_whitespace() {
+            continue;
+        }
+        if c == ',' && comma.is_none() {
+            comma = Some(argument_span.end + u32::try_from(offset).ok()?);
+            continue;
+        }
+        return None;
+    }
+    if !f.comments().all_comments_in_range(argument_span.end, close_paren).is_empty()
+        || source.contains_blank_line_between(opening_start, argument_span.start)
+        || source.contains_blank_line_between(argument_span.end, close_paren)
+    {
+        return None;
+    }
+
+    let closing_start = comma.map_or(argument_span.end, |position| position + 1);
+    let opening_break = source.contains_newline_between(opening_start, argument_span.start);
+    let closing_break = source.contains_newline_between(closing_start, close_paren);
+    Some(match (opening_break, closing_break) {
+        (false, false) => SourceDelimiterLayout::Hugged,
+        (true, true) => SourceDelimiterLayout::Expanded,
+        _ => SourceDelimiterLayout::Mixed,
+    })
+}
+
+fn outer_delimiter_search_range(
+    arguments: &AstNode<'_, ArenaVec<'_, Argument<'_>>>,
+) -> Option<(u32, u32)> {
+    Some(match arguments.parent() {
+        AstNodes::CallExpression(call) => (
+            call.type_arguments
+                .as_ref()
+                .map_or_else(|| call.callee.span().end, |type_arguments| type_arguments.span.end),
+            call.span.end,
+        ),
+        AstNodes::NewExpression(new_expression) => (
+            new_expression.type_arguments.as_ref().map_or_else(
+                || new_expression.callee.span().end,
+                |type_arguments| type_arguments.span.end,
+            ),
+            new_expression.span.end,
+        ),
+        _ => return None,
+    })
+}
+
+fn find_open_paren_outside_comments(
+    source: SourceText<'_>,
+    comments: &Comments<'_>,
+    start: u32,
+    end: u32,
+) -> Option<u32> {
+    let mut position = start;
+    for comment in comments.all_comments_in_range(start, end) {
+        if position < comment.span.start
+            && let Some(offset) = source
+                .bytes_range(position, comment.span.start)
+                .iter()
+                .position(|&byte| byte == b'(')
+        {
+            return Some(position + u32::try_from(offset).ok()?);
+        }
+        position = position.max(comment.span.end);
+    }
+    source
+        .bytes_range(position, end)
+        .iter()
+        .position(|&byte| byte == b'(')
+        .and_then(|offset| u32::try_from(offset).ok())
+        .map(|offset| position + offset)
+}
+
+fn format_hugged_arguments<'a>(
+    arguments: &AstNode<'a, ArenaVec<'a, Argument<'a>>>,
+    mut buffer: impl Buffer<'a, JsFormatContext<'a>>,
+) {
+    write!(
+        buffer,
+        [
+            "(",
+            format_with(|f| {
+                f.join_with(space()).entries_with_trailing_separator(
+                    arguments.iter(),
+                    ",",
+                    TrailingSeparator::Omit,
+                );
+            }),
+            ")"
+        ]
+    );
+}
+
+fn format_arguments_auto<'a>(
+    arguments: &AstNode<'a, ArenaVec<'a, Argument<'a>>>,
+    f: &mut JsFormatter<'_, 'a>,
+) {
+    let interned = f.intern(&format_args!(
+        "(",
+        soft_block_indent(&format_with(move |f| {
+            let separator = format_with(|f| write!(f, [",", soft_line_break_or_space()]));
+            f.join_with(&separator).entries(arguments.iter());
+            write!(
+                f,
+                [(!matches!(arguments.parent(), AstNodes::ImportExpression(_)))
+                    .then_some(FormatTrailingCommas::All)]
+            );
+        })),
+        ")",
+    ));
+
+    if let Some(element) = interned {
+        let should_expand = element.will_break();
+        write!(
+            f,
+            group(&format_once(|f| {
+                f.write_element(element);
+            }))
+            .should_expand(should_expand)
+        );
     }
 }
 

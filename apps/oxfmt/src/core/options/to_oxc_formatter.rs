@@ -3,8 +3,8 @@ use oxc_formatter::SortTailwindcssOptions;
 use oxc_formatter::{
     ArrowParentheses, AttributePosition, BracketSameLine, BracketSpacing, CommentLineStrategy,
     CustomGroupDefinition, Expand, GroupEntry, ImportModifier, ImportSelector, JsFormatOptions,
-    JsdocOptions, LineWrappingStyle, QuoteProperties, QuoteStyle, Semicolons, SortImportsOptions,
-    SortOrder, TrailingCommas,
+    JsdocOptions, LineWrappingStyle, NestedCallArgumentLayout, QuoteProperties, QuoteStyle,
+    Semicolons, SortImportsOptions, SortOrder, TrailingCommas,
 };
 use oxc_formatter_core::{CoreFormatOptions, FormatOptions};
 
@@ -13,8 +13,8 @@ use super::super::oxfmtrc::SortTailwindcssUserConfig;
 use super::super::oxfmtrc::{
     ArrowParensConfig, CommentLineStrategyConfig, FormatConfig, HtmlWhitespaceSensitivityConfig,
     ImportModifierConfig, ImportSelectorConfig, JsdocUserConfig, LineWrappingStyleConfig,
-    ObjectWrapConfig, QuotePropsConfig, SortGroupItemConfig, SortImportsUserConfig,
-    SortOrderConfig, TrailingCommaConfig,
+    NestedCallArgumentLayoutConfig, ObjectWrapConfig, QuotePropsConfig, SortGroupItemConfig,
+    SortImportsUserConfig, SortOrderConfig, TrailingCommaConfig,
 };
 
 /// Convert `FormatConfig` into `JsFormatOptions` for `oxc_formatter`.
@@ -101,6 +101,15 @@ pub fn to_oxc_formatter(
         format_options.expand = match object_wrap {
             ObjectWrapConfig::Preserve => Expand::Auto,
             ObjectWrapConfig::Collapse => Expand::Never,
+        };
+    }
+
+    if let Some(layout) = config.nested_call_argument_layout {
+        format_options.nested_call_argument_layout = match layout {
+            NestedCallArgumentLayoutConfig::Auto => NestedCallArgumentLayout::Auto,
+            NestedCallArgumentLayoutConfig::Hug => NestedCallArgumentLayout::Hug,
+            NestedCallArgumentLayoutConfig::Expand => NestedCallArgumentLayout::Expand,
+            NestedCallArgumentLayoutConfig::Preserve => NestedCallArgumentLayout::Preserve,
         };
     }
 
@@ -316,7 +325,7 @@ pub(super) fn to_jsdoc(config: &FormatConfig) -> Option<JsdocOptions> {
 
 #[cfg(test)]
 mod tests {
-    use oxc_formatter::{Expand, GroupEntry, GroupName};
+    use oxc_formatter::{Expand, GroupEntry, GroupName, NestedCallArgumentLayout};
 
     use super::super::validate::validate;
     use super::*;
@@ -435,6 +444,29 @@ mod tests {
         let config: FormatConfig = serde_json::from_str(r#"{"objectWrap": "collapse"}"#).unwrap();
         let format_options = build(&config).unwrap();
         assert_eq!(format_options.expand, Expand::Never);
+    }
+
+    #[test]
+    fn test_nested_call_argument_layout_mapping() {
+        assert_eq!(
+            build(&serde_json::from_str::<FormatConfig>("{}").unwrap())
+                .unwrap()
+                .nested_call_argument_layout,
+            NestedCallArgumentLayout::Auto
+        );
+
+        for (value, expected) in [
+            ("auto", NestedCallArgumentLayout::Auto),
+            ("hug", NestedCallArgumentLayout::Hug),
+            ("expand", NestedCallArgumentLayout::Expand),
+            ("preserve", NestedCallArgumentLayout::Preserve),
+        ] {
+            let config: FormatConfig = serde_json::from_value(serde_json::json!({
+                "nestedCallArgumentLayout": value
+            }))
+            .unwrap();
+            assert_eq!(build(&config).unwrap().nested_call_argument_layout, expected);
+        }
     }
 
     #[test]

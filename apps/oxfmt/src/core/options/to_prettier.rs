@@ -403,6 +403,7 @@ mod tests_to_prettier {
         let config = config_from(
             r#"{
                 "insertFinalNewline": false,
+                "nestedCallArgumentLayout": "hug",
                 "sortImports": true,
                 "sortPackageJson": true,
                 "sortTailwindcss": true,
@@ -414,6 +415,7 @@ mod tests_to_prettier {
 
         for key in [
             "insertFinalNewline",
+            "nestedCallArgumentLayout",
             "sortImports",
             "experimentalSortImports",
             "sortPackageJson",
@@ -451,5 +453,20 @@ mod tests_to_prettier {
         assert!(!obj.contains_key("filepath"));
         assert!(!obj.contains_key("parser"));
         assert!(!obj.contains_key("_oxfmtPluginOptionsJson"));
+    }
+
+    #[test]
+    #[cfg(feature = "napi")]
+    fn oxfmt_plugin_payload_includes_nested_call_argument_layout() {
+        let config = config_from(r#"{ "nestedCallArgumentLayout": "hug" }"#);
+        let mut value = to_prettier(&config);
+        inject_oxfmt_plugin_payload(&mut value, &config, Path::new("component.vue"));
+
+        let payload: Value = serde_json::from_str(
+            value["_oxfmtPluginOptionsJson"].as_str().expect("payload must be a string"),
+        )
+        .unwrap();
+        assert_eq!(payload["config"]["nestedCallArgumentLayout"], "hug");
+        assert!(!value.as_object().unwrap().contains_key("nestedCallArgumentLayout"));
     }
 }

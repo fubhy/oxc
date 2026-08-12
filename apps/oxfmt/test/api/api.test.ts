@@ -40,6 +40,7 @@ describe("format() API", () => {
       quoteProps: "as-needed", // Can be string literal
       printWidth: 120,
       semi: false,
+      nestedCallArgumentLayout: "hug",
       experimentalSortPackageJson: false,
       experimentalSortImports: {
         // Can be optional object
@@ -47,8 +48,14 @@ describe("format() API", () => {
       },
     };
 
-    const result = await format("a.ts", "const x={'y':1}", options);
-    expect(result.code).toBe("const x = { y: 1 }\n");
+    const result = await format(
+      "a.ts",
+      "const x={'y':1}; expect(Predicate.Struct({ odd: hole<Predicate.Predicate<number>>(), true: hole<Predicate.Refinement<boolean, true>>() }))",
+      options,
+    );
+    expect(result.code).toBe(
+      "const x = { y: 1 }\nexpect(Predicate.Struct({\n  odd: hole<Predicate.Predicate<number>>(),\n  true: hole<Predicate.Refinement<boolean, true>>(),\n}))\n",
+    );
     expect(result.errors).toStrictEqual([]);
 
     const { errors } = await format("a.ts", "const x={'y':1}", {
@@ -56,5 +63,12 @@ describe("format() API", () => {
       semi: "invalid",
     });
     expect(errors.length).toBe(1);
+
+    const invalid = await format("a.ts", "expect(foo())", {
+      // @ts-expect-error: Test invalid enum values are rejected at runtime
+      nestedCallArgumentLayout: "invalid",
+    });
+    expect(invalid.code).toBe("expect(foo())");
+    expect(invalid.errors.length).toBe(1);
   });
 });

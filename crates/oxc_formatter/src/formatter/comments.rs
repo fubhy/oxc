@@ -233,6 +233,15 @@ impl<'a> Comments<'a> {
         &comments[..end_index]
     }
 
+    /// Returns comments intersecting the range, regardless of whether they were already printed.
+    /// Use this for source-position layout decisions that may be evaluated more than once.
+    pub(crate) fn all_comments_in_range(&self, start: u32, end: u32) -> &'a [Comment] {
+        let first = self.inner.partition_point(|comment| comment.span.end <= start);
+        let comments = &self.inner[first..];
+        let end_index = comments.partition_point(|comment| comment.span.start < end);
+        &comments[..end_index]
+    }
+
     /// Returns comments that occur before the first instance of a specific character.
     ///
     /// Lexical byte scan: the range starting at `start` must contain only trivia and punctuation

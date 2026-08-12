@@ -1,0 +1,6 @@
+[
+  { "nestedCallArgumentLayout": "auto", "printWidth": 60 },
+  { "nestedCallArgumentLayout": "hug", "printWidth": 60 },
+  { "nestedCallArgumentLayout": "expand", "printWidth": 60 },
+  { "nestedCallArgumentLayout": "preserve", "printWidth": 60 }
+]
