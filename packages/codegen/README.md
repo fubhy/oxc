@@ -92,30 +92,13 @@ Prints a complete `Program` or a single statement and returns the generated sour
 | `startingIndentLevel` | `number`             | `0`     | Starting indent level, from `0` to `1000`                        |
 | `jsx`                 | `boolean`            | `false` | Enable TSX-safe printing for ambiguous TypeScript syntax         |
 | `ts`                  | `boolean`            | `false` | Select the printer that supports TypeScript nodes                |
-| `sourceMap`           | `SourceMapGenerator` | —       | Receive source mappings through `addMapping`                     |
-
-### Source maps
-
-Pass an object implementing the exported `SourceMapGenerator` interface. Mappings are emitted for
-AST nodes that have a `loc.start` position.
-
-```ts
-interface SourceMapGenerator {
-  addMapping(mapping: Mapping): void;
-  file?: string;
-  _file?: string;
-}
-```
-
-The same `Mapping` object is reused between `addMapping` calls for performance. A custom generator
-must copy any mapping values it needs to retain.
 
 ## Why pure JavaScript?
 
 Most Oxc packages use native bindings. This package deliberately does not: when an AST already
 lives in JavaScript, passing the entire object graph across a JS/native boundary can cost more than
 printing it in place. `oxc-codegen` avoids that serialization and uses specialized printer builds
-for JavaScript, TypeScript, and source-map workloads.
+for JavaScript and TypeScript workloads.
 
 See [DESIGN.md](https://github.com/oxc-project/oxc/blob/main/packages/codegen/DESIGN.md) for the
 implementation details and performance constraints.
@@ -124,7 +107,6 @@ implementation details and performance constraints.
 
 - Comments are not printed.
 - Minified output is not supported.
-- Source-map support is experimental and its API may change.
 
 ## Benchmarks
 
