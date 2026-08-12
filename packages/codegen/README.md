@@ -86,12 +86,12 @@ Prints a complete `Program` or a single statement and returns the generated sour
 
 ### Options
 
-| Option                | Type                 | Default | Description                                                      |
-| :-------------------- | :------------------- | :------ | :--------------------------------------------------------------- |
-| `indent`              | `string`             | `"\t"`  | Non-empty string of spaces and/or tabs used for one indent level |
-| `startingIndentLevel` | `number`             | `0`     | Starting indent level, from `0` to `1000`                        |
-| `jsx`                 | `boolean`            | `false` | Enable TSX-safe printing for ambiguous TypeScript syntax         |
-| `ts`                  | `boolean`            | `false` | Select the printer that supports TypeScript nodes                |
+| Option                | Type      | Default | Description                                                      |
+| :-------------------- | :-------- | :------ | :--------------------------------------------------------------- |
+| `indent`              | `string`  | `"\t"`  | Non-empty string of spaces and/or tabs used for one indent level |
+| `startingIndentLevel` | `number`  | `0`     | Starting indent level, from `0` to `1000`                        |
+| `jsx`                 | `boolean` | `false` | Enable TSX-safe printing for ambiguous TypeScript syntax         |
+| `ts`                  | `boolean` | `false` | Select the printer that supports TypeScript nodes                |
 
 ## Why pure JavaScript?
 
